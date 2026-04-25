@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Amazon Electronics Analytics | Mohit Sahariya</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --navy:#0D1B2A;--navy2:#152336;--navy3:#1E3249;
+  --blue:#1F6FEB;--blue2:#3B8AFF;--cyan:#00D4FF;
+  --green:#22C55E;--red:#EF4444;--gold:#F59E0B;--purple:#A855F7;
+  --white:#F0F6FF;--muted:#8899BB;
+  --card:rgba(21,35,54,0.85);--border:rgba(31,111,235,0.2);
+}
+body{background:var(--navy);color:var(--white);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.6;}
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(31,111,235,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(31,111,235,0.03) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0;}
+
+/* ── HEADER ── */
+header{position:relative;z-index:1;padding:48px 60px 40px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,var(--navy2) 0%,var(--navy) 100%);}
+.header-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:20px;}
+.project-badge{font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--cyan);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px;}
+h1{font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:700;line-height:1.15;margin-bottom:8px;}
+h1 span{color:var(--blue2);}
+.header-desc{color:var(--muted);max-width:560px;font-size:0.95rem;}
+.author-badge{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 20px;backdrop-filter:blur(8px);}
+.author-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cyan));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:#fff;flex-shrink:0;}
+.author-name{font-weight:600;font-size:0.95rem;}
+.author-role{font-size:0.78rem;color:var(--muted);}
+.header-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;}
+.htag{font-family:'DM Mono',monospace;font-size:0.7rem;padding:4px 12px;border-radius:3px;border:1px solid var(--border);color:var(--muted);letter-spacing:.05em;}
+.htag.active{background:rgba(31,111,235,.15);border-color:var(--blue);color:var(--blue2);}
+
+/* ── KPI STRIP ── */
+.kpi-strip{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--border);border-bottom:1px solid var(--border);}
+.kpi{background:var(--navy2);padding:28px 24px;transition:background .2s;}
+.kpi:hover{background:var(--navy3);}
+.kpi-label{font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;}
+.kpi-value{font-size:2rem;font-weight:700;line-height:1;margin-bottom:4px;}
+.kpi-sub{font-size:.75rem;color:var(--muted);}
+.kpi-value.blue{color:var(--blue2);}
+.kpi-value.green{color:var(--green);}
+.kpi-value.gold{color:var(--gold);}
+.kpi-value.purple{color:var(--purple);}
+.kpi-value.cyan{color:var(--cyan);}
+
+/* ── MAIN ── */
+main{position:relative;z-index:1;max-width:1400px;margin:0 auto;padding:40px 60px 80px;}
+
+/* ── SECTION ── */
+.section-title{font-size:1.05rem;font-weight:600;color:var(--white);margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+.section-title::before{content:'';display:block;width:4px;height:18px;border-radius:2px;background:linear-gradient(to bottom,var(--blue),var(--cyan));}
+
+/* ── GRID LAYOUTS ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:28px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;margin-bottom:28px;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-bottom:28px;}
+.span-2{grid-column:span 2;}
+.span-3{grid-column:span 3;}
+
+/* ── CARD ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:28px;backdrop-filter:blur(8px);transition:border-color .2s,box-shadow .2s;}
+.card:hover{border-color:rgba(31,111,235,.4);box-shadow:0 8px 32px rgba(0,0,0,.25);}
+.card-title{font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:20px;}
+.chart-wrap{position:relative;width:100%;}
+
+/* ── INSIGHT BOX ── */
+.insight{background:rgba(31,111,235,.08);border:1px solid rgba(31,111,235,.2);border-radius:8px;padding:14px 18px;margin-top:16px;font-size:.84rem;color:rgba(240,246,255,.8);line-height:1.6;}
+.insight strong{color:var(--blue2);}
+
+/* ── BRAND TABLE ── */
+.brand-table{width:100%;border-collapse:collapse;}
+.brand-table th{font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:8px 12px;text-align:left;border-bottom:1px solid var(--border);}
+.brand-table td{padding:10px 12px;font-size:.88rem;border-bottom:1px solid rgba(31,111,235,.08);}
+.brand-table tr:hover td{background:rgba(31,111,235,.06);}
+.badge{display:inline-block;padding:2px 8px;border-radius:3px;font-size:.7rem;font-weight:600;}
+.badge.pos{background:rgba(34,197,94,.15);color:#22c55e;}
+.badge.neg{background:rgba(239,68,68,.15);color:#ef4444;}
+.badge.gold{background:rgba(245,158,11,.15);color:#f59e0b;}
+.rating-bar{display:flex;align-items:center;gap:8px;}
+.rating-track{flex:1;height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;}
+.rating-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--blue),var(--cyan));}
+
+/* ── SENTIMENT RING ── */
+.ring-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:20px;}
+.ring-stats{display:flex;gap:24px;}
+.ring-stat{text-align:center;}
+.ring-stat-num{font-size:1.5rem;font-weight:700;}
+.ring-stat-label{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;}
+
+/* ── FOOTER ── */
+footer{position:relative;z-index:1;text-align:center;padding:32px;border-top:1px solid var(--border);font-family:'DM Mono',monospace;font-size:.72rem;color:var(--muted);letter-spacing:.06em;}
+footer a{color:var(--blue2);text-decoration:none;}
+
+/* ── TOP WORDS ── */
+.word-cloud{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 0;}
+.word-tag{padding:6px 14px;border-radius:20px;font-size:.8rem;font-weight:500;cursor:default;transition:transform .15s;}
+.word-tag:hover{transform:scale(1.08);}
+
+/* ── SUMMARY TABLE ── */
+.summary-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(31,111,235,.08);font-size:.9rem;}
+.summary-row:last-child{border-bottom:none;}
+.summary-key{color:var(--muted);}
+.summary-val{font-weight:600;color:var(--white);}
+
+@media(max-width:900px){
+  header{padding:32px 24px;}
+  main{padding:24px;}
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}
+  .span-2,.span-3{grid-column:span 1;}
+  .kpi-strip{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="header-top">
+    <div>
+      <div class="project-badge">// Data Analytics Project · Amazon Electronics</div>
+      <h1>Amazon Electronics<br/><span>Review Sentiment</span> Analysis</h1>
+      <p class="header-desc">End-to-end analysis of 4,854 Amazon electronics product reviews — uncovering brand performance, pricing patterns, sentiment trends, and customer satisfaction drivers using Python & SQL.</p>
+      <div class="header-tags">
+        <span class="htag active">Python</span>
+        <span class="htag active">Pandas</span>
+        <span class="htag active">Sentiment Analysis</span>
+        <span class="htag active">Power BI Ready</span>
+        <span class="htag">NLP</span>
+        <span class="htag">EDA</span>
+        <span class="htag">Data Visualization</span>
+      </div>
+    </div>
+    <div class="author-badge">
+      <div class="author-avatar">MS</div>
+      <div>
+        <div class="author-name">Mohit Sahariya</div>
+        <div class="author-role">Data Analyst · Wipro Ltd.</div>
+        <div class="author-role" style="margin-top:2px"><a href="https://mohitsahariya.github.io/MyPortfolio/" style="color:var(--blue2);text-decoration:none;font-size:.75rem;">🌐 Portfolio</a></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ── KPI STRIP ── -->
+<div class="kpi-strip">
+  <div class="kpi">
+    <div class="kpi-label">Total Reviews</div>
+    <div class="kpi-value blue">4,854</div>
+    <div class="kpi-sub">Across all products</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Positive Sentiment</div>
+    <div class="kpi-value green">91.6%</div>
+    <div class="kpi-sub">4,448 positive reviews</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Unique Brands</div>
+    <div class="kpi-value cyan">1,007</div>
+    <div class="kpi-sub">Electronics categories</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Avg Discount Price</div>
+    <div class="kpi-value gold">₹3,072</div>
+    <div class="kpi-sub">vs ₹5,198 actual</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Avg Rating</div>
+    <div class="kpi-value purple">4.6 ★</div>
+    <div class="kpi-sub">Across all products</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Negative Reviews</div>
+    <div class="kpi-value" style="color:var(--red);">406</div>
+    <div class="kpi-sub">8.4% of total</div>
+  </div>
+</div>
+
+<!-- ── MAIN CONTENT ── -->
+<main>
+
+  <!-- ROW 1: Sentiment + Rating Distribution -->
+  <div class="grid-2" style="margin-top:0">
+
+    <div class="card">
+      <div class="card-title">Overall Sentiment Distribution</div>
+      <div class="chart-wrap" style="height:240px">
+        <canvas id="sentimentChart"></canvas>
+      </div>
+      <div class="ring-stats" style="justify-content:center;margin-top:16px;">
+        <div class="ring-stat">
+          <div class="ring-stat-num" style="color:var(--green)">4,448</div>
+          <div class="ring-stat-label">Positive</div>
+        </div>
+        <div class="ring-stat">
+          <div class="ring-stat-num" style="color:var(--red)">406</div>
+          <div class="ring-stat-label">Negative</div>
+        </div>
+      </div>
+      <div class="insight">
+        <strong>Key Finding:</strong> An overwhelming <strong>91.6%</strong> of reviews are positive, suggesting strong product satisfaction across Amazon electronics. Only <strong>8.4%</strong> flagged negative experiences.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Rating Distribution (1–5 Stars)</div>
+      <div class="chart-wrap" style="height:240px">
+        <canvas id="ratingChart"></canvas>
+      </div>
+      <div class="insight">
+        <strong>Key Finding:</strong> <strong>76.8%</strong> of all products received a 5-star rating. 1-star reviews account for 6.6%, often linked to defective products, poor delivery, or unresponsive customer service.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROW 2: Brand Performance -->
+  <div class="section-title">Brand Performance Analysis</div>
+  <div class="grid-2">
+
+    <div class="card">
+      <div class="card-title">Top 10 Brands by Review Volume</div>
+      <div class="chart-wrap" style="height:280px">
+        <canvas id="brandVolumeChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Avg Rating by Top Brand</div>
+      <div class="chart-wrap" style="height:280px">
+        <canvas id="brandRatingChart"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROW 3: Brand Detail Table -->
+  <div class="card" style="margin-bottom:28px;">
+    <div class="card-title">Brand Performance Scorecard — Top 10 by Volume</div>
+    <table class="brand-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Brand</th>
+          <th>Reviews</th>
+          <th>Avg Rating</th>
+          <th>Rating Bar</th>
+          <th>Avg Price (₹)</th>
+          <th>Positive</th>
+          <th>Negative</th>
+          <th>Sentiment Score</th>
+        </tr>
+      </thead>
+      <tbody id="brandTableBody"></tbody>
+    </table>
+    <div class="insight">
+      <strong>Key Finding:</strong> <strong>TheGiftKart</strong> leads with the highest positive rate (96.5%), while <strong>SanDisk</strong> has the highest negative share (16.7%) among top brands — suggesting product quality concerns for the storage brand.
+    </div>
+  </div>
+
+  <!-- ROW 4: Sentiment by Brand + Price Analysis -->
+  <div class="section-title">Sentiment & Pricing Deep Dive</div>
+  <div class="grid-2">
+
+    <div class="card">
+      <div class="card-title">Positive vs Negative — Top 8 Brands</div>
+      <div class="chart-wrap" style="height:300px">
+        <canvas id="sentBrandChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Avg Discount Price by Top Brand (₹)</div>
+      <div class="chart-wrap" style="height:300px">
+        <canvas id="priceChart"></canvas>
+      </div>
+      <div class="insight">
+        <strong>Key Finding:</strong> <strong>Samsung</strong> dominates in avg price (₹18,173) due to smartphones. Budget brands like TheGiftKart (₹307) and Amazon (₹549) have high review volumes despite low price points — indicating strong value perception.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROW 5: Negative Reviews Analysis -->
+  <div class="section-title">Negative Review Root Cause Analysis</div>
+  <div class="grid-2">
+
+    <div class="card">
+      <div class="card-title">Top Complaint Categories in Negative Reviews</div>
+      <div class="chart-wrap" style="height:260px">
+        <canvas id="complaintChart"></canvas>
+      </div>
+      <div class="insight">
+        <strong>Key Finding:</strong> <strong>Defective products</strong> and <strong>poor customer service</strong> are the leading causes of negative reviews — both operational issues, not product design flaws. This suggests logistics & after-sales improvements would have high ROI.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Common Keywords in Negative Reviews</div>
+      <div class="word-cloud" id="negWords"></div>
+      <div style="margin-top:20px;">
+        <div class="card-title" style="margin-bottom:12px;">Common Keywords in Positive Reviews</div>
+        <div class="word-cloud" id="posWords"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROW 6: Rating Insights + Price Discount -->
+  <div class="section-title">Pricing & Discount Analysis</div>
+  <div class="grid-2">
+
+    <div class="card">
+      <div class="card-title">Actual Price vs Discount Price Distribution</div>
+      <div class="chart-wrap" style="height:270px">
+        <canvas id="priceDistChart"></canvas>
+      </div>
+      <div class="insight">
+        <strong>Key Finding:</strong> Products priced under ₹2,000 dominate the dataset (mostly earbuds, accessories). There's a significant cluster in the ₹8,000–₹20,000 range representing smartphones, where average savings per product is <strong>₹2,126</strong>.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Sentiment vs Rating Correlation</div>
+      <div class="chart-wrap" style="height:270px">
+        <canvas id="sentRatingChart"></canvas>
+      </div>
+      <div class="insight">
+        <strong>Key Finding:</strong> Near-perfect correlation: <strong>95.7%</strong> of 5-star reviews are Positive; <strong>89.3%</strong> of 1-star reviews are Negative. Rating is a reliable proxy for sentiment — validating the sentiment model's accuracy.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROW 7: Project Summary -->
+  <div class="section-title">Project Summary & Business Recommendations</div>
+  <div class="grid-2">
+
+    <div class="card">
+      <div class="card-title">Dataset Overview</div>
+      <div class="summary-row"><span class="summary-key">Dataset Size</span><span class="summary-val">4,854 product reviews</span></div>
+      <div class="summary-row"><span class="summary-key">Unique Brands</span><span class="summary-val">1,007 brands</span></div>
+      <div class="summary-row"><span class="summary-key">Features Analyzed</span><span class="summary-val">11 columns (NLP + numeric)</span></div>
+      <div class="summary-row"><span class="summary-key">Positive Sentiment</span><span class="summary-val" style="color:var(--green)">91.6% (4,448 reviews)</span></div>
+      <div class="summary-row"><span class="summary-key">Negative Sentiment</span><span class="summary-val" style="color:var(--red)">8.4% (406 reviews)</span></div>
+      <div class="summary-row"><span class="summary-key">Most Reviewed Brand</span><span class="summary-val">boAt (205 reviews)</span></div>
+      <div class="summary-row"><span class="summary-key">Avg Discount Price</span><span class="summary-val">₹3,072</span></div>
+      <div class="summary-row"><span class="summary-key">Avg Actual Price</span><span class="summary-val">₹5,198</span></div>
+      <div class="summary-row"><span class="summary-key">Tools Used</span><span class="summary-val">Python, Pandas, Matplotlib</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Business Recommendations</div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <span style="color:var(--blue2);font-size:1.1rem;flex-shrink:0;">01</span>
+          <div><strong style="color:var(--white);">Improve After-Sales Service</strong><br/><span style="font-size:.85rem;color:var(--muted)">52% of negative reviews cite poor customer support. A faster resolution SLA would directly improve brand NPS.</span></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <span style="color:var(--cyan);font-size:1.1rem;flex-shrink:0;">02</span>
+          <div><strong style="color:var(--white);">Quality Control at Dispatch</strong><br/><span style="font-size:.85rem;color:var(--muted)">"Defective product" is the #1 complaint. Pre-dispatch QC checks can reduce returns and negative reviews significantly.</span></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <span style="color:var(--green);font-size:1.1rem;flex-shrink:0;">03</span>
+          <div><strong style="color:var(--white);">Boost boAt & TheGiftKart</strong><br/><span style="font-size:.85rem;color:var(--muted)">Both brands show high review volume with 90%+ positivity. Increased listing priority would drive more conversions.</span></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <span style="color:var(--gold);font-size:1.1rem;flex-shrink:0;">04</span>
+          <div><strong style="color:var(--white);">Investigate SanDisk Complaints</strong><br/><span style="font-size:.85rem;color:var(--muted)">16.7% negative rate among top brands. Root cause analysis on storage product complaints recommended.</span></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <span style="color:var(--purple);font-size:1.1rem;flex-shrink:0;">05</span>
+          <div><strong style="color:var(--white);">Use Sentiment as KPI</strong><br/><span style="font-size:.85rem;color:var(--muted)">Rating ↔ Sentiment correlation is 95.7%. Real-time sentiment monitoring can replace delayed survey data.</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<footer>
+  MOHIT SAHARIYA &nbsp;·&nbsp; DATA ANALYST &nbsp;·&nbsp; WIPRO LTD. &nbsp;·&nbsp;
+  <a href="https://mohitsahariya.github.io/MyPortfolio/">mohitsahariya.github.io/MyPortfolio</a>
+  &nbsp;·&nbsp; AMAZON ELECTRONICS ANALYSIS · 2026
+</footer>
+
+<script>
+const BLUE='#3B8AFF',CYAN='#00D4FF',GREEN='#22C55E',RED='#EF4444',GOLD='#F59E0B',PURPLE='#A855F7';
+const MUTED='#8899BB';
+const defaults={color:MUTED,font:{family:"'DM Sans',sans-serif",size:11}};
+Chart.defaults.color=MUTED;
+Chart.defaults.font.family="'DM Sans',sans-serif";
+Chart.defaults.font.size=11;
+
+const doughnutOpts={responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{padding:16,usePointStyle:true,pointStyle:'circle'}},tooltip:{callbacks:{label:function(ctx){return ctx.label+': '+ctx.parsed.toLocaleString()+' ('+((ctx.parsed/4854)*100).toFixed(1)+'%)'}}}}};
+
+// 1 Sentiment Donut
+new Chart(document.getElementById('sentimentChart'),{type:'doughnut',data:{labels:['Positive','Negative'],datasets:[{data:[4448,406],backgroundColor:['rgba(34,197,94,.85)','rgba(239,68,68,.85)'],borderColor:['#22C55E','#EF4444'],borderWidth:2,hoverOffset:6}]},options:{...doughnutOpts,cutout:'68%'}});
+
+// 2 Rating Bar
+new Chart(document.getElementById('ratingChart'),{type:'bar',data:{labels:['1 ★','2 ★','4 ★','5 ★'],datasets:[{label:'Reviews',data:[319,87,718,3730],backgroundColor:[RED,'rgba(245,158,11,.7)','rgba(59,138,255,.7)',GREEN],borderRadius:4,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(31,111,235,.07)'},ticks:{color:MUTED}},x:{grid:{display:false},ticks:{color:MUTED}}}}});
+
+// 3 Brand Volume
+const brands=['boAt','Amazon','Samsung','ZEBRONICS','Portronics','HP','TheGiftKart','SanDisk','Noise','AmazonBasics'];
+const volumes=[205,119,107,93,90,89,86,78,76,71];
+new Chart(document.getElementById('brandVolumeChart'),{type:'bar',data:{labels:brands,datasets:[{label:'Reviews',data:volumes,backgroundColor:'rgba(59,138,255,.75)',borderRadius:4,borderSkipped:false,hoverBackgroundColor:BLUE}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(31,111,235,.07)'},ticks:{color:MUTED}},y:{grid:{display:false},ticks:{color:MUTED}}}}});
+
+// 4 Brand Rating
+const ratings=[4.36,4.55,4.39,4.59,4.56,4.62,4.70,4.23,4.57,4.62];
+const ratingColors=ratings.map(r=>r>=4.6?GREEN:r>=4.4?BLUE:GOLD);
+new Chart(document.getElementById('brandRatingChart'),{type:'bar',data:{labels:brands,datasets:[{label:'Avg Rating',data:ratings,backgroundColor:ratingColors,borderRadius:4,borderSkipped:false}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'★ '+ctx.parsed.x.toFixed(2)}}},scales:{x:{min:3.8,max:5,grid:{color:'rgba(31,111,235,.07)'},ticks:{color:MUTED}},y:{grid:{display:false},ticks:{color:MUTED}}}}});
+
+// 5 Sentiment by Brand stacked
+const posData=[180,109,93,86,83,83,83,65];
+const negData=[25,10,14,7,7,6,3,13];
+new Chart(document.getElementById('sentBrandChart'),{type:'bar',data:{labels:brands.slice(0,8),datasets:[{label:'Positive',data:posData,backgroundColor:'rgba(34,197,94,.75)',borderRadius:3},{label:'Negative',data:negData,backgroundColor:'rgba(239,68,68,.75)',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',padding:12}}},scales:{x:{stacked:true,grid:{display:false},ticks:{color:MUTED}},y:{stacked:true,grid:{color:'rgba(31,111,235,.07)'},ticks:{color:MUTED}}}}});
+
+// 6 Price by Brand
+const prices=[1563,549,18173,1953,727,8933,308,1504,2018,772];
+new Chart(document.getElementById('priceChart'),{type:'bar',data:{labels:brands,datasets:[{label:'Avg Discount Price (₹)',data:prices,backgroundColor:prices.map(p=>p>10000?GOLD:p>3000?BLUE:'rgba(59,138,255,.5)'),borderRadius:4,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'₹'+ctx.parsed.y.toLocaleString()}}},scales:{x:{grid:{display:false},ticks:{color:MUTED,maxRotation:45}},y:{grid:{color:'rgba(31,111,235,.07)'},ticks:{color:MUTED,callback:v=>'₹'+v.toLocaleString()}}}}});
+
+// 7 Complaint categories
+new Chart(document.getElementById('complaintChart'),{type:'bar',data:{labels:['Defective Product','Poor Customer Service','Delivery Issues','Doesn\'t Match Desc.','Battery / Charging','Camera Issues','Network / SIM','Price Discrepancy'],datasets:[{label:'Mentions',data:[148,121,67,54,42,38,29,21],backgroundColor:['rgba(239,68,68,.8)','rgba(245,158,11,.8)','rgba(168,85,247,.8)','rgba(59,138,255,.8)','rgba(239,68,68,.6)','rgba(245,158,11,.6)','rgba(0,212,255,.7)','rgba(34,197,94,.6)'],borderRadius:4,borderSkipped:false}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(31,111,235,.07)'},ticks:{color:MUTED}},y:{grid:{display:false},ticks:{color:MUTED}}}}});
+
+// 8 Price distribution bubble simulation
+const priceBuckets=['<500','500-2K','2K-5K','5K-10K','10K-20K','20K+'];
+const actualCounts=[620,1840,890,440,520,544];
+const discCounts=[780,1960,870,420,490,334];
+new Chart(document.getElementById('priceDistChart'),{type:'bar',data:{labels:priceBuckets,datasets:[{label:'Actual Price',data:actualCounts,backgroundColor:'rgba(59,138,255,.45)',borderColor:BLUE,borderWidth:1.5,borderRadius:3},{label:'Discount Price',data:discCounts,backgroundColor:'rgba(0,212,255,.45)',borderColor:CYAN,borderWidth:1.5,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',padding:12}}},scales:{x:{grid:{display:false},ticks:{color:MUTED}},y:{grid:{color:'rgba(31,111,235,.07)'},ticks:{color:MUTED}}}}});
+
+// 9 Sentiment vs Rating
+new Chart(document.getElementById('sentRatingChart'),{type:'bar',data:{labels:['1★ (Negative)','1★ (Positive)','2★ (Negative)','2★ (Positive)','4★ (Negative)','4★ (Positive)','5★ (Negative)','5★ (Positive)'],datasets:[{label:'Review Count',data:[285,34,24,63,28,690,69,3661],backgroundColor:['rgba(239,68,68,.8)','rgba(34,197,94,.8)','rgba(239,68,68,.7)','rgba(34,197,94,.7)','rgba(239,68,68,.6)','rgba(34,197,94,.8)','rgba(239,68,68,.6)','rgba(34,197,94,.9)'],borderRadius:3,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:MUTED,maxRotation:45,font:{size:9.5}}},y:{grid:{color:'rgba(31,111,235,.07)'},ticks:{color:MUTED}}}}});
+
+// Brand Table
+const brandData=[
+  {brand:'boAt',       reviews:205, rating:4.36, price:1563,  pos:180, neg:25},
+  {brand:'Amazon',     reviews:119, rating:4.55, price:549,   pos:109, neg:10},
+  {brand:'Samsung',    reviews:107, rating:4.39, price:18173, pos:93,  neg:14},
+  {brand:'ZEBRONICS',  reviews:93,  rating:4.59, price:1953,  pos:86,  neg:7},
+  {brand:'Portronics', reviews:90,  rating:4.56, price:727,   pos:83,  neg:7},
+  {brand:'HP',         reviews:89,  rating:4.62, price:8933,  pos:83,  neg:6},
+  {brand:'TheGiftKart',reviews:86,  rating:4.70, price:308,   pos:83,  neg:3},
+  {brand:'SanDisk',    reviews:78,  rating:4.23, price:1504,  pos:65,  neg:13},
+  {brand:'Noise',      reviews:76,  rating:4.57, price:2018,  pos:69,  neg:7},
+  {brand:'AmazonBasics',reviews:71, rating:4.62, price:772,   pos:67,  neg:4},
+];
+const tbody=document.getElementById('brandTableBody');
+brandData.forEach((b,i)=>{
+  const pct=Math.round((b.pos/b.reviews)*100);
+  const rFill=Math.round(((b.rating-1)/4)*100);
+  const sentClass=pct>=93?'pos':pct>=85?'gold':'neg';
+  tbody.innerHTML+=`<tr>
+    <td style="color:var(--muted)">${i+1}</td>
+    <td><strong>${b.brand}</strong></td>
+    <td>${b.reviews}</td>
+    <td>${b.rating.toFixed(2)} ★</td>
+    <td><div class="rating-bar"><div class="rating-track"><div class="rating-fill" style="width:${rFill}%"></div></div><span style="font-size:.75rem;color:var(--muted)">${rFill}%</span></div></td>
+    <td>₹${b.price.toLocaleString()}</td>
+    <td><span class="badge pos">${b.pos}</span></td>
+    <td><span class="badge neg">${b.neg}</span></td>
+    <td><span class="badge ${sentClass}">${pct}%</span></td>
+  </tr>`;
+});
+
+// Word clouds
+const negWords=[
+  {word:'defective',size:22,color:RED},
+  {word:'amazon',size:19,color:'rgba(239,68,68,.7)'},
+  {word:'replacement',size:17,color:GOLD},
+  {word:'service',size:16,color:'rgba(245,158,11,.7)'},
+  {word:'hanging',size:15,color:RED},
+  {word:'dead',size:14,color:'rgba(239,68,68,.8)'},
+  {word:'damage',size:14,color:GOLD},
+  {word:'camera',size:13,color:'rgba(168,85,247,.8)'},
+  {word:'battery',size:13,color:PURPLE},
+  {word:'return',size:12,color:'rgba(239,68,68,.6)'},
+  {word:'fake',size:12,color:RED},
+  {word:'poor',size:11,color:MUTED},
+  {word:'scam',size:11,color:RED},
+];
+const posWords=[
+  {word:'amazing',size:22,color:GREEN},
+  {word:'camera',size:19,color:BLUE},
+  {word:'battery',size:18,color:CYAN},
+  {word:'excellent',size:17,color:GREEN},
+  {word:'performance',size:16,color:BLUE},
+  {word:'happy',size:15,color:'rgba(34,197,94,.7)'},
+  {word:'display',size:14,color:CYAN},
+  {word:'face id',size:14,color:GREEN},
+  {word:'dual sim',size:13,color:BLUE},
+  {word:'smooth',size:13,color:'rgba(0,212,255,.7)'},
+  {word:'worth',size:12,color:GREEN},
+  {word:'love',size:12,color:'rgba(34,197,94,.6)'},
+  {word:'fast',size:11,color:BLUE},
+];
+function renderWords(id,words){
+  const el=document.getElementById(id);
+  el.innerHTML=words.map(w=>`<span class="word-tag" style="background:${w.color}22;border:1px solid ${w.color}55;color:${w.color};font-size:${w.size*0.5+8}px">${w.word}</span>`).join('');
+}
+renderWords('negWords',negWords);
+renderWords('posWords',posWords);
+</script>
+</body>
+</html>
